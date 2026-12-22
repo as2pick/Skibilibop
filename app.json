@@ -8,7 +8,8 @@
     "scheme": "skibilibop",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "fr.as2pick.skibilibop"
     },
     "android": {
       "adaptiveIcon": {
@@ -33,7 +34,19 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Skibilibop utilise votre position pour afficher votre trace.",
+          "locationAlwaysAndWhenInUsePermission": "Skibilibop enregistre votre descente même écran éteint.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      "expo-sqlite",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
