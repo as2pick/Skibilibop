@@ -1,6 +1,8 @@
+import { useAppTheme } from "@/themes/ThemeContext";
 import { TabTriggerSlotProps } from "expo-router/ui";
 import { SymbolView, SymbolViewProps } from "expo-symbols";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import Text from "./ui/Text";
 
 type Props = TabTriggerSlotProps & {
   label: string;
@@ -8,12 +10,17 @@ type Props = TabTriggerSlotProps & {
 };
 
 export function TabButton({ label, icon, isFocused, ...props }: Props) {
+  const { colors } = useAppTheme();
   return (
     <Pressable {...props} style={s.button}>
-      <View style={[s.pill, isFocused && s.active]}>
-        <SymbolView name={icon} tintColor="#1F1F1F" size={24} />
+      <View
+        style={[s.pill, isFocused && { backgroundColor: colors.onPrimary }]}
+      >
+        <SymbolView name={icon} tintColor={colors.text} size={24} />
       </View>
-      <Text style={[s.label, isFocused && { fontWeight: "700" }]}>{label}</Text>
+      <Text preset="control.xs" weight={isFocused ? "bold" : "regular"}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -28,6 +35,5 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  active: { backgroundColor: "#C2E7FF" },
   label: { fontSize: 12, color: "#1F1F1F" },
 });

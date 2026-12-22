@@ -1,0 +1,81 @@
+import type { LocationObject } from "expo-location";
+import * as SQLite from "expo-sqlite";
+
+const db = SQLite.openDatabaseSync("ski.db");
+db.execSync(`
+  PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS sessions (
+    id INTEGER PRIMARY KEY, started_at INTEGER NOT NULL, ended_at INTEGER
+  );
+  CREATE TABLE IF NOT EXISTS points (
+    session_id INTEGER NOT NULL, t INTEGER NOT NULL,
+    lat REAL NOT NULL, lon REAL NOT NULL, alt REAL,
+    speed REAL, heading REAL, accuracy REAL, alt_accuracy REAL,
+    PRIMARY KEY (session_id, t)
+  ) WITHOUT ROWID;
+`);
+
+export type Point = {
+  t: number;
+  lat: number;
+  lon: number;
+  alt: number | null;
+  speed: number | null;
+  heading: number | null;
+  accuracy: number | null;
+  alt_accuracy: number | null;
+};
+
+export const openSession = () =>
+  db.getFirstSync<{ id: number }>(
+    "SELECT id FROM sessions WHERE ended_at IS NULL ORDER BY id DESC",
+  );
+
+export const lastSession = () =>
+  db.getFirstSync<{ id: number }>("SELECT id FROM sessions ORDER BY id DESC");
+
+export function createSession() {
+  if (!openSession())
+    db.runSync("INSERT INTO sessions (started_at) VALUES (?)", Date.now());
+}
+
+export function closeSession() {
+  db.runSync(
+    "UPDATE sessions SET ended_at = ? WHERE ended_at IS NULL",
+    Date.now(),
+  );
+}
+
+export function savePoints(locations: LocationObject[]) {
+  const session = openSession();
+  if (!session) return;
+  db.withTransactionSync(() => {
+    for (const { timestamp, coords: c } of locations) {
+      db.runSync(
+        "INSERT OR IGNORE INTO points VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        session.id,
+        Math.round(timestamp),
+        c.latitude,
+        c.longitude,
+        c.altitude,
+        c.speed,
+        c.heading,
+        c.accuracy,
+        c.altitudeAccuracy,
+      );
+    }
+  });
+}
+
+export const getPoints = (sessionId: number) =>
+  db.getAllSync<Point>(
+    "SELECT t, lat, lon, alt, speed, heading, accuracy, alt_accuracy FROM points WHERE session_id = ? ORDER BY t",
+    sessionId,
+  );
+
+export function resetAll() {
+  db.withTransactionSync(() => {
+    db.runSync("DELETE FROM points");
+    db.runSync("DELETE FROM sessions");
+  });
+}

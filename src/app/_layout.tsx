@@ -1,3 +1,4 @@
+import "@/tasks/tracking";
 import { ThemeProvider, useAppTheme } from "@/themes/ThemeContext";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";

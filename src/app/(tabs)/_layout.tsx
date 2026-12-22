@@ -1,14 +1,24 @@
 import { TabButton } from "@/components/tab-button";
+import { useAppTheme } from "@/themes/ThemeContext";
 import { TabList, Tabs, TabSlot, TabTrigger } from "expo-router/ui";
 import { StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Layout() {
   const { bottom } = useSafeAreaInsets();
+  const { colors } = useAppTheme();
   return (
     <Tabs>
       <TabSlot />
-      <TabList style={[styles.bar, { paddingBottom: bottom + 8 }]}>
+      <TabList
+        style={[
+          styles.bar,
+          {
+            paddingBottom: bottom + 8,
+            backgroundColor: colors.surfaceContainer,
+          },
+        ]}
+      >
         <TabTrigger name="index" href="/" asChild>
           <TabButton
             label="Enregistrer"
@@ -37,5 +47,5 @@ export default function Layout() {
 }
 
 const styles = StyleSheet.create({
-  bar: { paddingTop: 8, backgroundColor: "#111" },
+  bar: { paddingTop: 8 },
 });
