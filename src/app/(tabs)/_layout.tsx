@@ -29,10 +29,10 @@ export default function Layout() {
             }}
           />
         </TabTrigger>
-        <TabTrigger name="historique" href="/historique" asChild>
+        <TabTrigger name="carte" href="/carte" asChild>
           <TabButton
-            label="Historique"
-            icon={{ ios: "clock", android: "history", web: "history" }}
+            label="Carte"
+            icon={{ ios: "map", android: "map", web: "map" }}
           />
         </TabTrigger>
         <TabTrigger name="reglages" href="/reglages" asChild>
