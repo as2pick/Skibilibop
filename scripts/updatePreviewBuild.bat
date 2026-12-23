@@ -15,7 +15,8 @@ if errorlevel 1 (
 
 echo.
 echo ===== BUILD ANDROID PREVIEW =====
-call gradlew.bat -p android assembleRelease
+cd android/
+call gradlew.bat assembleRelease
 
 if errorlevel 1 (
     echo ANDROID BUILD ERROR
@@ -25,6 +26,7 @@ if errorlevel 1 (
 
 echo.
 echo ===== ADB INSTALL =====
+cd ..
 adb install -r android\app\build\outputs\apk\release\app-release.apk
 
 if errorlevel 1 (
