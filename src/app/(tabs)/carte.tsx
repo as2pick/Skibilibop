@@ -1,23 +1,16 @@
+import { getPoints, lastSession } from "@/db";
 import {
   Camera,
   GeoJSONSource,
   Layer,
   Map,
-  RasterSource,
   UserLocation,
 } from "@maplibre/maplibre-react-native";
 import { useAssets } from "expo-asset";
 import * as Location from "expo-location";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import {
-  Alert,
-  Linking,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 
 const BASE_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -34,6 +27,20 @@ export default function Carte() {
     require("../../../assets/ski/lifts.geojson"),
     require("../../../assets/ski/stations.geojson"),
   ]);
+
+  const [trace, setTrace] = useState<[number, number][]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const session = lastSession();
+      const points = session ? getPoints(session.id) : [];
+      setTrace(
+        points
+          .filter((p) => p.accuracy != null && p.accuracy <= 25)
+          .map((p) => [p.lon, p.lat]), // longitude en premier
+      );
+    }, []),
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -58,16 +65,31 @@ export default function Carte() {
           zoom={14}
         />
 
-        <RasterSource id="pentes" tiles={[PENTES]} tileSize={256} maxzoom={17}>
+        {/* <RasterSource id="pentes" tiles={[PENTES]} tileSize={256} maxzoom={17}>
           <Layer
             id="pentes-layer"
             type="raster"
             source="pentes"
             paint={{ "raster-opacity": 0.5 }}
           />
-        </RasterSource>
-
-        {assets && (
+        </RasterSource> */}
+        {trace.length > 1 && (
+          <GeoJSONSource
+            id="trace"
+            data={{
+              type: "Feature",
+              properties: {},
+              geometry: { type: "LineString", coordinates: trace },
+            }}
+          >
+            <Layer
+              id="trace-line"
+              type="line"
+              paint={{ "line-color": "#D500F9", "line-width": 4 }}
+            />
+          </GeoJSONSource>
+        )}
+        {/* {assets && (
           <>
             <GeoJSONSource
               id="runs"
@@ -136,7 +158,7 @@ export default function Carte() {
               />
             </GeoJSONSource>
           </>
-        )}
+        )} */}
 
         {active && <UserLocation accuracy heading />}
       </Map>

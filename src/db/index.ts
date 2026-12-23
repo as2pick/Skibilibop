@@ -79,3 +79,29 @@ export function resetAll() {
     db.runSync("DELETE FROM sessions");
   });
 }
+
+export function importCsv(csv: string) {
+  const [header, ...lines] = csv.trim().split(/\r?\n/);
+  if (header !== "t,lat,lon,alt,speed,heading,accuracy,alt_accuracy") {
+    throw new Error("Format de fichier non reconnu");
+  }
+  const rows = lines.map((l) =>
+    l.split(",").map((v) => (v === "" || v === "null" ? null : Number(v))),
+  );
+  if (!rows.length) throw new Error("Fichier vide");
+
+  db.withTransactionSync(() => {
+    const { lastInsertRowId } = db.runSync(
+      "INSERT INTO sessions (started_at, ended_at) VALUES (?, ?)",
+      rows[0][0]!,
+      rows[rows.length - 1][0]!,
+    );
+    for (const row of rows) {
+      db.runSync(
+        "INSERT OR IGNORE INTO points VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        lastInsertRowId,
+        ...row,
+      );
+    }
+  });
+}

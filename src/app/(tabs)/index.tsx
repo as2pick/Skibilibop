@@ -1,8 +1,7 @@
 import { Text } from "@/components";
 import { getPoints, lastSession, Point, resetAll } from "@/db";
 import { isTracking, startTracking, stopTracking } from "@/tasks/tracking";
-import { File, Paths } from "expo-file-system";
-import * as Sharing from "expo-sharing";
+import { exportCsv, pickCsv } from "@/utils/file";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 
@@ -70,18 +69,6 @@ export default function Index() {
     }
   }
 
-  async function exportCsv() {
-    const s = lastSession();
-    if (!s) return;
-    const rows = getPoints(s.id).map((p) => Object.values(p).join(","));
-    const file = new File(Paths.cache, `session-${s.id}.csv`);
-    file.create({ overwrite: true });
-    file.write(
-      ["t,lat,lon,alt,speed,heading,accuracy,alt_accuracy", ...rows].join("\n"),
-    );
-    await Sharing.shareAsync(file.uri, { mimeType: "text/csv" });
-  }
-
   function confirmReset() {
     Alert.alert(
       "Tout effacer ?",
@@ -118,6 +105,9 @@ export default function Index() {
             onPress={confirmReset}
           >
             <Text style={s.label}>Tout effacer</Text>
+          </Pressable>
+          <Pressable style={s.button} onPress={() => pickCsv(refresh)}>
+            <Text style={s.label}>Importer un CSV</Text>
           </Pressable>
         </>
       )}
