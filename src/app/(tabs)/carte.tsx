@@ -30,9 +30,9 @@ export default function Carte() {
   const [active, setActive] = useState(false);
   const [recenter, setRecenter] = useState(0);
   const [assets] = useAssets([
-    require("../assets/ski/runs.geojson"),
-    require("../assets/ski/lifts.geojson"),
-    require("../assets/ski/stations.geojson"),
+    require("@/assets/ski/runs.geojson"),
+    require("@/assets/ski/lifts.geojson"),
+    require("@/assets/ski/stations.geojson"),
   ]);
 
   useFocusEffect(
