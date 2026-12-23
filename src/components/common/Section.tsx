@@ -1,8 +1,8 @@
-import { memo, useCallback, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
-import { withAlpha } from "@/themes/color";
 import { useAppTheme } from "@/themes/ThemeContext";
 import dynamicBorderRadius from "@/utils/borderRadius";
+import { withAlpha } from "@/utils/colors";
 import { Pressable, View } from "react-native";
 import Text from "../ui/Text";
 

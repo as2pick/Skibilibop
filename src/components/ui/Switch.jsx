@@ -1,5 +1,5 @@
-import { withAlpha } from "@/themes/color";
 import { useAppTheme } from "@/themes/ThemeContext";
+import { withAlpha } from "@/utils/colors";
 import { useEffect } from "react";
 import { Pressable } from "react-native";
 import Animated, {
