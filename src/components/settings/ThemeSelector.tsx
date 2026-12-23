@@ -6,6 +6,7 @@ import { memo, useCallback } from "react";
 import { Pressable, View } from "react-native";
 
 import Text from "@/components/ui/Text";
+import { useSettings } from "@/contexts/SettingsContext";
 import { withAlpha } from "@/utils/colors";
 
 type ThemeOptionId = ThemeMode;
@@ -50,12 +51,13 @@ const THEME_OPTIONS: ThemeOptionConfig[] = [
 
 const ThemeSelector = memo(function ThemeSelector() {
   const { colors, setMode, mode } = useAppTheme();
-
+  const { updateSetting } = useSettings();
   const handleSelect = useCallback(
     (id: ThemeOptionId) => {
       setMode(id);
+      updateSetting("theme", id);
     },
-    [setMode],
+    [setMode, updateSetting],
   );
 
   const activeBackground = colors.brand.primary;

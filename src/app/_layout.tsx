@@ -1,3 +1,4 @@
+import { SettingsProvider } from "@/contexts/SettingsContext";
 import "@/tasks/tracking";
 import { ThemeProvider, useAppTheme } from "@/themes/ThemeContext";
 import { Stack } from "expo-router";
@@ -8,7 +9,7 @@ function AppNavigation() {
   const { mode, colors } = useAppTheme();
   return (
     <>
-      <StatusBar style={mode} />
+      <StatusBar style={mode === "dark" ? "dark" : "light"} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -25,10 +26,12 @@ function AppNavigation() {
 
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <SafeAreaProvider>
-        <AppNavigation />
-      </SafeAreaProvider>
-    </ThemeProvider>
+    <SettingsProvider>
+      <ThemeProvider>
+        <SafeAreaProvider>
+          <AppNavigation />
+        </SafeAreaProvider>
+      </ThemeProvider>
+    </SettingsProvider>
   );
 }
