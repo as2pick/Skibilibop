@@ -15,7 +15,7 @@ export default function Layout() {
           styles.bar,
           {
             paddingBottom: bottom + 8,
-            backgroundColor: colors.surfaceContainer,
+            backgroundColor: colors.surface.default,
           },
         ]}
       >

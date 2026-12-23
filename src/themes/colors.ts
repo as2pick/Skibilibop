@@ -1,53 +1,110 @@
-import { ThemeColors } from "@/types/theme";
+import { ThemeColors, ThemeMode } from "@/types/theme";
 
 export const lightTheme: ThemeColors = {
-  primary: "hsl(217, 90%, 43%)",
-  onPrimary: "hsl(0, 0%, 100%)",
+  background: {
+    /** Main screen background. */
+    app: "hsl(220, 30%, 97%)",
+    /** Modal backdrop. */
+    modal: "hsla(231, 35%, 10%, 0.45)",
+  },
 
-  text: "hsl(0, 0%, 0%)",
+  surface: {
+    /** Default containers: cards, modals, bottom sheets. */
+    default: "hsl(0, 0%, 100%)",
+    /** Elevated or emphasized containers. */
+    raised: "hsl(220, 40%, 94%)",
+    /** Quiet areas: inputs, grouped sections, skeletons. */
+    muted: "hsl(220, 35%, 91%)",
+  },
 
-  primaryContainer: "hsl(217, 91%, 91%)",
-  onPrimaryContainer: "hsl(217, 90%, 15%)",
+  text: {
+    /** Body text, titles, labels. Default text color everywhere. */
+    primary: "hsl(0, 0%, 12%)",
+    /** Secondary text: descriptions, captions, timestamps, placeholders. */
+    secondary: "hsl(160, 2%, 27%)",
+    /** Muted/subtle text or inactive icon strokes (softer than secondary). */
+    raised: "hsl(160, 2%, 55%)",
+    /** Text and icons placed on brand.primary (filled buttons, active switch label). */
+    onBrand: "hsl(0, 0%, 100%)",
+  },
 
-  secondaryContainer: "hsl(204, 100%, 88%)",
-  onSecondaryContainer: "hsl(207, 100%, 10%)",
+  brand: {
+    /** Main interactive color: filled buttons, switch/checkbox/radio/slider active state, outline button text. */
+    primary: "hsl(217, 90%, 43%)",
+    /** Tinted soft background: chips, badges, selected list item, secondary button background. */
+    soft: "hsl(217, 91%, 91%)",
+    /** Large brand surfaces and illustrations: home header, avatar, hero. Not for buttons with small text. */
+    vivid: "hsl(217, 85%, 55%)",
+  },
 
-  background: "hsl(231, 100%, 99%)",
-  surface: "hsl(231, 100%, 99%)",
-  surfaceContainer: "hsl(220, 50%, 95%)",
+  border: {
+    /** Separators and light outlines: list dividers, card border, header and tab bar border. */
+    subtle: "hsla(217, 20%, 30%, 0.15)",
+    /** Outline of interactive elements: input border, outline button. Use brand.primary on focus, state.warning on error. */
+    strong: "hsl(217, 60%, 45%)",
+  },
 
-  onSurface: "hsl(0, 0%, 12%)",
-  onSurfaceVariant: "hsl(160, 2%, 27%)",
-
-  border: "hsl(140, 1%, 46%)",
-  tabBar: "hsl(220, 50%, 95%)",
-
-  error: "rgb(186, 26, 26)",
-  onError: "hsl(0, 0%, 100%)",
+  state: {
+    /** Success confirmations, completed steps, positive values. */
+    success: "hsl(159, 65%, 35%)",
+    /** Errors, destructive actions, warnings, notification badge. */
+    warning: "hsl(0, 68%, 41%)",
+  },
 };
 
 export const darkTheme: ThemeColors = {
-  primary: "hsl(217, 89%, 82%)",
-  onPrimary: "hsl(217, 90%, 23%)",
+  background: {
+    /** Main screen background. */
+    app: "hsl(225, 20%, 7%)",
+    /** Modal backdrop. */
+    modal: "hsla(223, 35%, 3%, 0.72)",
+  },
 
-  text: "hsl(0, 0%, 100%)",
+  surface: {
+    /** Default containers: cards, modals, bottom sheets. */
+    default: "hsl(225, 18%, 11%)",
+    /** Elevated or emphasized containers. */
+    raised: "hsl(225, 16%, 16%)",
+    /** Quiet areas: inputs, grouped sections, skeletons. */
+    muted: "hsl(225, 15%, 20%)",
+  },
 
-  primaryContainer: "hsl(217, 91%, 33%)",
-  onPrimaryContainer: "hsl(217, 91%, 91%)",
+  text: {
+    /** Body text, titles, labels. Default text color everywhere. */
+    primary: "hsl(255, 7%, 89%)",
+    /** Secondary text: descriptions, captions, timestamps, placeholders. */
+    secondary: "hsl(140, 3%, 78%)",
+    /** Muted/subtle text or inactive icon strokes (softer than secondary). */
+    raised: "hsl(140, 3%, 55%)",
+    /** Text and icons placed on brand.primary (filled buttons, active switch label). */
+    onBrand: "hsl(217, 90%, 23%)",
+  },
 
-  secondaryContainer: "hsl(203, 100%, 23%)",
-  onSecondaryContainer: "hsl(204, 100%, 88%)",
+  brand: {
+    /** Main interactive color: filled buttons, switch/checkbox/radio/slider active state, outline button text. */
+    primary: "hsl(217, 89%, 82%)",
+    /** Tinted soft background: chips, badges, selected list item, secondary button background. */
+    soft: "hsl(217, 91%, 33%)",
+    /** Large brand surfaces and illustrations: home header, avatar, hero. Not for buttons with small text. */
+    vivid: "hsl(217, 85%, 65%)",
+  },
 
-  background: "hsl(223, 17%, 8%)",
-  surface: "hsl(223, 17%, 8%)",
-  surfaceContainer: "hsl(222, 18%, 14%)",
+  border: {
+    /** Separators and light outlines: list dividers, card border, header and tab bar border. */
+    subtle: "hsl(224, 8%, 29%)",
+    /** Outline of interactive elements: input border, outline button. Use brand.primary on focus, state.warning on error. */
+    strong: "hsl(217, 60%, 60%)",
+  },
 
-  onSurface: "hsl(255, 7%, 89%)",
-  onSurfaceVariant: "hsl(140, 3%, 78%)",
+  state: {
+    /** Success confirmations, completed steps, positive values. */
+    success: "hsl(159, 50%, 45%)",
+    /** Errors, destructive actions, warnings, notification badge. */
+    warning: "hsl(6, 100%, 84%)",
+  },
+};
 
-  border: "hsl(224, 8%, 29%)",
-  tabBar: "hsl(222, 18%, 14%)",
-
-  error: "hsl(6, 100%, 84%)",
-  onError: "hsl(357, 100%, 21%)",
+export const colors: Record<ThemeMode, ThemeColors> = {
+  light: lightTheme,
+  dark: darkTheme,
 };

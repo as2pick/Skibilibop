@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { memo, useCallback, type ReactNode } from "react";
 
 import { withAlpha } from "@/themes/color";
 import { useAppTheme } from "@/themes/ThemeContext";
@@ -50,7 +50,7 @@ export default function Section({
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => ({
-        backgroundColor: backgroundColor ?? colors.primary,
+        backgroundColor: backgroundColor ?? colors.surface.default,
         minHeight: height,
         paddingHorizontal: 14,
         paddingVertical: subtitle ? 8 : 0,
@@ -81,7 +81,7 @@ export default function Section({
             <Text
               preset="body.md"
               color={withAlpha(
-                textColor ?? colors.text,
+                textColor ?? colors.text.primary,
                 textColor ? 0.75 : 0.5,
               )}
             >

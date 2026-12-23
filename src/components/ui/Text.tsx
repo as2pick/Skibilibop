@@ -51,7 +51,7 @@ export default function Text({
           fontSize: size ?? typographyStyle.fontSize,
           lineHeight: typographyStyle.lineHeight,
           fontWeight: fontWeightMap[weight ?? typographyStyle.weight],
-          color: color ?? colors.text,
+          color: color ?? colors.text.primary,
           textAlign: align,
           textDecorationLine: decoration,
         },

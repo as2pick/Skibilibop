@@ -1,4 +1,5 @@
 // ui
+export { default as Switch } from "@/components/ui/Switch";
 export { default as Text } from "@/components/ui/Text";
 
 // common

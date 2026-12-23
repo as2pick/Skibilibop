@@ -13,7 +13,7 @@ function AppNavigation() {
         screenOptions={{
           headerShown: false,
           contentStyle: {
-            backgroundColor: colors.background,
+            backgroundColor: colors.background.app,
           },
         }}
       >

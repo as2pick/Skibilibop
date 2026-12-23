@@ -1,27 +1,53 @@
 export type ThemeMode = "light" | "dark";
 
 export type ThemeColors = {
-  primary: string;
-  onPrimary: string;
+  background: {
+    /** Background of every regular screen. Also used for the nav header and tab bar. */
+    app: string;
+    /** Backdrop of modals, to elevate modal */
+    modal: string;
+  };
 
-  text: string;
+  surface: {
+    /** Default container: cards, modals, bottom sheets, list rows. */
+    default: string;
+    /** Emphasized container that must stand out from a card (highlighted block, selected tile). */
+    raised: string;
+    /** Quiet area inside a card or screen: input background, grouped section, skeleton. */
+    muted: string;
+  };
 
-  primaryContainer: string;
-  onPrimaryContainer: string;
+  text: {
+    /** Body text, titles, labels. Default text color everywhere. */
+    primary: string;
+    /** Secondary text: descriptions, captions, timestamps, placeholders. */
+    secondary: string;
+    /** Muted/subtle text or inactive icon strokes (softer than secondary). */
+    raised: string;
+    /** Text and icons placed on brand.primary (filled buttons, active switch label). */
+    onBrand: string;
+  };
 
-  secondaryContainer: string;
-  onSecondaryContainer: string;
+  brand: {
+    /** Main interactive color: filled buttons, switch/checkbox/radio/slider active state, outline button text. */
+    primary: string;
+    /** Tinted soft background: chips, badges, selected list item, secondary button background. */
+    soft: string;
+    /** Large brand surfaces and illustrations: home header, avatar, hero. Not for buttons with small text. */
+    vivid: string;
+  };
 
-  background: string;
-  surface: string;
-  surfaceContainer: string;
+  border: {
+    /** Separators and light outlines: list dividers, card border, header and tab bar border. */
+    subtle: string;
+    /** Outline of interactive elements: input border, outline button. Use brand.primary on focus, state.warning on error. */
+    strong: string;
+  };
 
-  onSurface: string;
-  onSurfaceVariant: string;
-
-  border: string;
-  tabBar: string;
-
-  error: string;
-  onError: string;
+  state: {
+    /** Success confirmations, completed steps, positive values. */
+    success: string;
+    /** Errors, destructive actions, warnings, notification badge. */
+    warning: string;
+  };
 };

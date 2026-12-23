@@ -14,9 +14,12 @@ export function TabButton({ label, icon, isFocused, ...props }: Props) {
   return (
     <Pressable {...props} style={s.button}>
       <View
-        style={[s.pill, isFocused && { backgroundColor: colors.onPrimary }]}
+        style={[
+          s.pill,
+          isFocused && { backgroundColor: colors.surface.raised },
+        ]}
       >
-        <SymbolView name={icon} tintColor={colors.text} size={24} />
+        <SymbolView name={icon} tintColor={colors.text.primary} size={24} />
       </View>
       <Text preset="control.xs" weight={isFocused ? "bold" : "regular"}>
         {label}
