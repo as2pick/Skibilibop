@@ -45,3 +45,4 @@ example
 
 # large ski data files
 /assets/ski
+.env
