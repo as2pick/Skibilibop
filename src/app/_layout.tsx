@@ -4,12 +4,13 @@ import { ThemeProvider, useAppTheme } from "@/themes/ThemeContext";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-
 function AppNavigation() {
-  const { mode, colors } = useAppTheme();
+  const { colors, resolvedMode } = useAppTheme();
+  const statusBarStyle = resolvedMode === "dark" ? "light" : "dark";
+
   return (
     <>
-      <StatusBar style={mode === "dark" ? "dark" : "light"} />
+      <StatusBar style={statusBarStyle} />
       <Stack
         screenOptions={{
           headerShown: false,
