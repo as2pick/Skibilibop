@@ -10,7 +10,14 @@ import { useAssets } from "expo-asset";
 import * as Location from "expo-location";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Linking,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 const BASE_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -89,7 +96,7 @@ export default function Carte() {
             />
           </GeoJSONSource>
         )}
-        {/* {assets && (
+        {assets && (
           <>
             <GeoJSONSource
               id="runs"
@@ -158,7 +165,7 @@ export default function Carte() {
               />
             </GeoJSONSource>
           </>
-        )} */}
+        )}
 
         {active && <UserLocation accuracy heading />}
       </Map>

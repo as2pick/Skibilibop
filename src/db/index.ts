@@ -77,6 +77,7 @@ export function resetAll() {
   db.withTransactionSync(() => {
     db.runSync("DELETE FROM points");
     db.runSync("DELETE FROM sessions");
+    db.runSync("DELETE FROM kv WHERE key LIKE 'stats:%'");
   });
 }
 
@@ -104,4 +105,20 @@ export function importCsv(csv: string) {
       );
     }
   });
+}
+db.execSync(
+  "CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+);
+
+export const getSession = () =>
+  db.getFirstSync<{ id: number; started_at: number; ended_at: number | null }>(
+    "SELECT * FROM sessions ORDER BY id DESC",
+  );
+
+export const getValue = (key: string) =>
+  db.getFirstSync<{ value: string }>("SELECT value FROM kv WHERE key = ?", key)
+    ?.value;
+
+export function setValue(key: string, value: string) {
+  db.runSync("INSERT OR REPLACE INTO kv VALUES (?, ?)", key, value);
 }
