@@ -1,15 +1,17 @@
 import { getPoints, lastSession } from "@/db";
 import {
   Camera,
+  CameraRef,
   GeoJSONSource,
   Layer,
   Map,
+  RasterSource,
   UserLocation,
 } from "@maplibre/maplibre-react-native";
 import { useAssets } from "expo-asset";
 import * as Location from "expo-location";
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   Alert,
   Linking,
@@ -27,8 +29,8 @@ const PENTES =
   "&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}";
 
 export default function Carte() {
+  const cameraRef = useRef<CameraRef>(null);
   const [active, setActive] = useState(false);
-  const [recenter, setRecenter] = useState(0);
   const [assets] = useAssets([
     require("../../../assets/ski/runs.geojson"),
     require("../../../assets/ski/lifts.geojson"),
@@ -37,6 +39,17 @@ export default function Carte() {
 
   const [trace, setTrace] = useState<[number, number][]>([]);
 
+  const recenter = () => {
+    Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.High,
+    }).then((pos) => {
+      cameraRef.current?.setStop({
+        zoom: 14,
+        center: [pos.coords.longitude, pos.coords.latitude],
+        duration: 600,
+      });
+    });
+  };
   useFocusEffect(
     useCallback(() => {
       const session = lastSession();
@@ -66,20 +79,20 @@ export default function Carte() {
     <View style={s.screen}>
       <Map style={s.screen} mapStyle={BASE_STYLE}>
         <Camera
-          key={recenter}
           initialViewState={{ center: [6.87, 45.92], zoom: 13 }}
           trackUserLocation={active ? "default" : undefined}
           zoom={14}
+          ref={cameraRef}
         />
 
-        {/* <RasterSource id="pentes" tiles={[PENTES]} tileSize={256} maxzoom={17}>
+        <RasterSource id="pentes" tiles={[PENTES]} tileSize={256} maxzoom={17}>
           <Layer
             id="pentes-layer"
             type="raster"
             source="pentes"
             paint={{ "raster-opacity": 0.5 }}
           />
-        </RasterSource> */}
+        </RasterSource>
         {trace.length > 1 && (
           <GeoJSONSource
             id="trace"
@@ -170,7 +183,7 @@ export default function Carte() {
         {active && <UserLocation accuracy heading />}
       </Map>
 
-      <Pressable style={s.button} onPress={() => setRecenter((n) => n + 1)}>
+      <Pressable style={s.button} onPress={recenter}>
         <Text style={s.buttonText}>Me recentrer</Text>
       </Pressable>
 
