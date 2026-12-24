@@ -8,7 +8,7 @@ const IS_PREVIEW = APP_ENV === "preview";
 const getAppName = () => {
   if (IS_DEV) return "Skibilibop (Dev)";
   if (IS_PREVIEW) return "Skibilibop (Preview)";
-  return "Skibilibop";
+  return "skibilibop";
 };
 
 const getUniqueIdentifier = () => {
