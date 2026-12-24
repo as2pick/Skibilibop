@@ -8,7 +8,7 @@ const IS_PREVIEW = APP_ENV === "preview";
 const getAppName = () => {
   if (IS_DEV) return "Skibilibop (Dev)";
   if (IS_PREVIEW) return "Skibilibop (Preview)";
-  return "skibilibop";
+  return "Skibilibop";
 };
 
 const getUniqueIdentifier = () => {
@@ -20,7 +20,7 @@ const getUniqueIdentifier = () => {
 const getScheme = () => {
   if (IS_DEV) return "skibilibop-dev";
   if (IS_PREVIEW) return "skibilibop-preview";
-  return "Skibilibop";
+  return "skibilibop";
 };
 
 export default {
