@@ -2,6 +2,16 @@ import type { LocationObject } from "expo-location";
 import * as SQLite from "expo-sqlite";
 
 const db = SQLite.openDatabaseSync("ski.db");
+
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((f) => f());
+
+export function onChange(f: () => void) {
+    listeners.add(f);
+    return () => {
+        listeners.delete(f);
+    };
+}
 db.execSync(`
   PRAGMA journal_mode = WAL;
   CREATE TABLE IF NOT EXISTS sessions (
@@ -13,6 +23,9 @@ db.execSync(`
     speed REAL, heading REAL, accuracy REAL, alt_accuracy REAL,
     PRIMARY KEY (session_id, t)
   ) WITHOUT ROWID;
+  CREATE TABLE IF NOT EXISTS kv (
+    key TEXT PRIMARY KEY, value TEXT NOT NULL
+  );
 `);
 
 export type Point = {
@@ -65,6 +78,7 @@ export function savePoints(locations: LocationObject[]) {
             );
         }
     });
+    notify();
 }
 
 export const getPoints = (sessionId: number) =>
@@ -79,6 +93,7 @@ export function resetAll() {
         db.runSync("DELETE FROM sessions");
         db.runSync("DELETE FROM kv WHERE key LIKE 'stats:%'");
     });
+    notify();
 }
 
 export function importCsv(csv: string) {
@@ -105,10 +120,8 @@ export function importCsv(csv: string) {
             );
         }
     });
+    notify();
 }
-db.execSync(
-    "CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
-);
 
 export const getSession = () =>
     db.getFirstSync<{ id: number; started_at: number; ended_at: number | null }>(
