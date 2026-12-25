@@ -1,14 +1,26 @@
 import { Text } from "@/components";
 import SkiMap from "@/components/SkiMap";
+import { useRecording } from "@/hooks/useRecording";
 import { useStats } from "@/hooks/useStats";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
+import { formatTime } from "@/utils/time";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 export default function Index() {
     const { colors } = useAppTheme();
+    const { status } = useRecording();
     const stats = useStats();
+    const [totalTime, setTotalTime] = useState<number>(0);
+
+    useEffect(() => {
+        const total =
+            (stats?.skiTime ?? 0) + (stats?.liftTime ?? 0) + (stats?.stopTime ?? 0);
+
+        setTotalTime(total);
+    }, [stats?.skiTime, stats?.liftTime, stats?.stopTime]);
 
     return (
         <View style={s.screen}>
@@ -26,19 +38,117 @@ export default function Index() {
                 }}
             >
                 <BottomSheetView style={s.content}>
+                    <Text>Statut : {status}</Text>
                     {stats ? (
                         <>
-                            <Text>
-                                Max Speed : {(stats.maxSpeed * 3.6).toFixed(1)} km/h
-                            </Text>
-                            <Text>
-                                Actuelle : {(stats.currentSpeed * 3.6).toFixed(1)}{" "}
-                                km/h
-                            </Text>
-                            <Text>
-                                Distance : {(stats.totalDistance / 1000).toFixed(2)}{" "}
-                                km
-                            </Text>
+                            <View>
+                                <View
+                                    style={{
+                                        flexDirection: "row",
+                                        justifyContent: "space-between",
+                                        gap: 4,
+                                    }}
+                                >
+                                    <View
+                                        style={{
+                                            backgroundColor: colors.brand.vivid,
+                                            borderBottomLeftRadius: 28,
+                                            borderBottomRightRadius: 8,
+                                            borderTopLeftRadius: 28,
+                                            borderTopRightRadius: 8,
+                                            overflow: "hidden",
+                                            flex: 1,
+                                            paddingLeft: 24,
+                                            padding: 10,
+                                            // padding: 26,
+                                        }}
+                                    >
+                                        <Text color={colors.text.onBrand}>
+                                            Vitesse max
+                                        </Text>
+                                        <View
+                                            style={{
+                                                flexDirection: "row",
+                                                alignItems: "baseline",
+                                            }}
+                                        >
+                                            <Text
+                                                size={74}
+                                                weight="bold"
+                                                color={colors.text.onBrand}
+                                            >
+                                                77
+                                            </Text>
+                                            <Text
+                                                preset="metric.xs"
+                                                color={colors.text.onBrand}
+                                                style={{ marginLeft: 10 }}
+                                            >
+                                                km/h
+                                            </Text>
+                                        </View>
+                                    </View>
+                                    <View
+                                        style={{
+                                            justifyContent: "center",
+                                            alignItems: "center",
+                                            backgroundColor: colors.brand.soft,
+                                            aspectRatio: 1,
+                                            borderBottomLeftRadius: 8,
+                                            borderBottomRightRadius: 28,
+                                            borderTopLeftRadius: 8,
+                                            borderTopRightRadius: 28,
+                                        }}
+                                    >
+                                        <Text>Actuelle</Text>
+                                        <Text size={36}>42</Text>
+                                        <Text>km/h</Text>
+                                    </View>
+                                </View>
+                                <View style={{ flexDirection: "row", gap: 8 }}>
+                                    {[
+                                        {
+                                            value: `${(stats.skiDistance / 1000).toFixed(2)} km`,
+                                            label: "skiés",
+                                        },
+                                        {
+                                            value: stats.lifts.length,
+                                            label: `descente${stats.lifts.length > 1 ? "s" : ""}`,
+                                        },
+                                        {
+                                            value: formatTime(totalTime),
+                                            label: "durée",
+                                        },
+                                    ].map((item, index) => (
+                                        <View
+                                            key={index}
+                                            style={{
+                                                backgroundColor: withAlpha(
+                                                    colors.brand.soft,
+                                                    0.5
+                                                ),
+                                                flex: 1,
+                                                minWidth: 0,
+                                                padding: 12,
+                                                borderRadius: 16,
+                                            }}
+                                        >
+                                            <Text preset="control.lg">
+                                                {item.value}
+                                            </Text>
+                                            <Text
+                                                preset="badge.md"
+                                                color={withAlpha(
+                                                    colors.text.primary,
+                                                    0.75
+                                                )}
+                                            >
+                                                {item.label}
+                                            </Text>
+                                        </View>
+                                    ))}
+                                </View>
+                            </View>
                         </>
                     ) : (
                         <Text>En attente de données…</Text>
