@@ -73,6 +73,7 @@ function AppNavigation() {
                 }}
             >
                 <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="session/[id]" />
             </Stack>
         </>
     );

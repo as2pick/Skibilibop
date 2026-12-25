@@ -5,7 +5,8 @@ import type { Point } from "@/db";
 export type Way = {
     kind: "piste" | "lift";
     name: string;
-    line: [number, number][]; // [lat, lon]
+    line: [number, number][]; // lat lon
+    difficulty?: SlopeDifficulty;
 };
 
 // A single segment (a-b) of a way, used for point-to-segment matching.
@@ -13,6 +14,8 @@ type Seg = { way: Way; a: [number, number]; b: [number, number] };
 
 // Spatial index: grid cell key "i:j" -> segments that may cross that cell.
 type Index = Map<string, Seg[]>;
+
+export type SlopeDifficulty = "verte" | "bleue" | "rouge" | "noire" | "inconnue";
 
 // A detected ski run: the pistes it followed, its length, duration and top speed.
 export type Run = {
@@ -277,6 +280,7 @@ export function computeStats(
         // Current speed: last point's speed if seen in the last 15 s, else 0.
         currentSpeed: last && endedAt - last.p.t < 15000 ? last.speed : 0,
         current: last?.lift?.name ?? last?.piste?.name ?? "Inconnue",
+        currentDifficulty: last?.piste?.difficulty ?? "inconnue",
         maxSpeed,
         maxSpeedAt: maxSpeedAt?.t ?? null,
         maxSpeedLat: maxSpeedAt?.lat ?? null,

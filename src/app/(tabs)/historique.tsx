@@ -2,9 +2,9 @@ import { Text } from "@/components";
 import { getAllSessions, getValue } from "@/db";
 import { useAppTheme } from "@/themes/ThemeContext";
 import dynamicBorderRadius from "@/utils/borderRadius";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Session = {
@@ -57,7 +57,8 @@ export default function Historique() {
 
     const renderSession = ({ item, index }: { item: Session; index: number }) => {
         return (
-            <View
+            <Pressable
+                onPress={() => router.push(`/session/${item.id}`)}
                 style={{
                     backgroundColor: colors.brand.soft,
                     padding: 16,
@@ -87,7 +88,7 @@ export default function Historique() {
                 <Text style={{ marginTop: 4 }} size={12}>
                     Session #{item.id}
                 </Text>
-            </View>
+            </Pressable>
         );
     };
 
@@ -99,8 +100,14 @@ export default function Historique() {
             <Pressable onPress={() => console.log(getAllSessions())}>
                 <Text>PRESS</Text>
             </Pressable>
-            <Pressable onPress={() => console.log(JSON.parse(getValue("stats:1")))}>
-                <Text>PRESS2</Text>
+            <Pressable
+                onPress={() => {
+                    console.log("Session 1 :", getValue("1"));
+                    console.log("Session 2 :", getValue("2"));
+                    console.log("Toutes les sessions :", getAllSessions());
+                }}
+            >
+                <Text>TEST</Text>
             </Pressable>
             <Text style={{ marginBottom: 16 }}>
                 {sessions.length} sortie{sessions.length > 1 ? "s" : ""} enregistrée

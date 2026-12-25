@@ -1,4 +1,4 @@
-import { getPoints, getSession, setValue } from "@/db";
+import { getSession, getPoints, setValue } from "@/db";
 import { computeStats, Stats } from "@/stats/compute";
 import { currentIndex, loadResort } from "@/stats/ressort";
 import { useLiveRefresh } from "@/utils/useLiveRefresh";

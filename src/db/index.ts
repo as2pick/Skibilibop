@@ -141,3 +141,10 @@ export const getValue = (key: string) =>
 export function setValue(key: string, value: string) {
     db.runSync("INSERT OR REPLACE INTO kv VALUES (?, ?)", key, value);
 }
+
+export const getSessionById = (id: number) =>
+    db.getFirstSync<{
+        id: number;
+        started_at: number;
+        ended_at: number | null;
+    }>("SELECT * FROM sessions WHERE id = ?", id);
