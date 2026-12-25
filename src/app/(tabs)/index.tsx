@@ -28,7 +28,9 @@ export default function Index() {
                 <BottomSheetView style={s.content}>
                     {stats ? (
                         <>
-                            <Text>vMax : {(stats.vmax * 3.6).toFixed(1)} km/h</Text>
+                            <Text>
+                                Max Speed : {(stats.maxSpeed * 3.6).toFixed(1)} km/h
+                            </Text>
                             <Text>
                                 Actuelle : {(stats.currentSpeed * 3.6).toFixed(1)}{" "}
                                 km/h

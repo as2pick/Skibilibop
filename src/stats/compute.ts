@@ -19,7 +19,7 @@ export type Run = {
     pistes: string[];
     distance: number;
     duration: number;
-    vmax: number;
+    maxSpeed: number;
 };
 
 const CELL = 0.001; // about 100 m in degrees; grid cell size for the spatial index
@@ -189,9 +189,9 @@ export function computeStats(
         liftDistance = 0,
         skiTime = 0,
         liftTime = 0;
-    let vmax = 0,
-        vmaxAt: Point | undefined,
-        vmaxPiste = "";
+    let maxSpeed = 0,
+        maxSpeedAt: Point | undefined,
+        maxSpeedSlope = "";
     const runs: Run[] = [];
     const lifts: string[] = []; // lifts taken, in order
     let run: (Run & { byPiste: Map<string, number> }) | undefined; // run being built
@@ -208,7 +208,7 @@ export function computeStats(
                 pistes,
                 distance: run.distance,
                 duration: run.duration,
-                vmax: run.vmax,
+                maxSpeed: run.maxSpeed,
             });
         }
         run = undefined;
@@ -234,7 +234,7 @@ export function computeStats(
             pistes: [],
             distance: 0,
             duration: 0,
-            vmax: 0,
+            maxSpeed: 0,
             byPiste: new Map(),
         };
         run.distance += s.d;
@@ -247,7 +247,7 @@ export function computeStats(
                 s.piste.name,
                 (run.byPiste.get(s.piste.name) ?? 0) + s.d
             );
-        // vMax = median of 3 consecutive moving points: a single outlier is ignored,
+        // maxSpeed = median of 3 consecutive moving points: a single outlier is ignored,
         // but a short real peak counts more than with a two-point minimum.
         const prev = steps[n - 1],
             prev2 = steps[n - 2];
@@ -260,11 +260,11 @@ export function computeStats(
             s.dt <= 3
         ) {
             const v = [prev2.speed, prev.speed, s.speed].sort((a, b) => a - b)[1];
-            run.vmax = Math.max(run.vmax, v);
-            if (v > vmax) {
-                vmax = v;
-                vmaxAt = s.p;
-                vmaxPiste = s.piste?.name ?? "Hors piste";
+            run.maxSpeed = Math.max(run.maxSpeed, v);
+            if (v > maxSpeed) {
+                maxSpeed = v;
+                maxSpeedAt = s.p;
+                maxSpeedSlope = s.piste?.name ?? "Hors piste";
             }
         }
     }
@@ -277,11 +277,11 @@ export function computeStats(
         // Current speed: last point's speed if seen in the last 15 s, else 0.
         currentSpeed: last && endedAt - last.p.t < 15000 ? last.speed : 0,
         current: last?.lift?.name ?? last?.piste?.name ?? "Inconnue",
-        vmax,
-        vmaxAt: vmaxAt?.t ?? null,
-        vmaxLat: vmaxAt?.lat ?? null,
-        vmaxLon: vmaxAt?.lon ?? null,
-        vmaxPiste,
+        maxSpeed,
+        maxSpeedAt: maxSpeedAt?.t ?? null,
+        maxSpeedLat: maxSpeedAt?.lat ?? null,
+        maxSpeedLon: maxSpeedAt?.lon ?? null,
+        maxSpeedSlope,
         totalDistance,
         skiDistance,
         liftDistance,

@@ -99,7 +99,7 @@ export default function Historique() {
             <Pressable onPress={() => console.log(getAllSessions())}>
                 <Text>PRESS</Text>
             </Pressable>
-            <Pressable onPress={() => console.log(JSON.parse(getValue("stats:5")))}>
+            <Pressable onPress={() => console.log(JSON.parse(getValue("stats:1")))}>
                 <Text>PRESS2</Text>
             </Pressable>
             <Text style={{ marginBottom: 16 }}>
