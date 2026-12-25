@@ -148,3 +148,13 @@ export const getSessionById = (id: number) =>
         started_at: number;
         ended_at: number | null;
     }>("SELECT * FROM sessions WHERE id = ?", id);
+
+export const getLastPoint = (sessionId: number) =>
+    db.getFirstSync<Point>(
+        `SELECT t, lat, lon, alt, speed, heading, accuracy, alt_accuracy
+         FROM points
+         WHERE session_id = ?
+         ORDER BY t DESC
+         LIMIT 1`,
+        sessionId
+    );

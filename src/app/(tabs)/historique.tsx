@@ -1,5 +1,5 @@
 import { Text } from "@/components";
-import { getAllSessions, getValue } from "@/db";
+import { getAllSessions } from "@/db";
 import { useAppTheme } from "@/themes/ThemeContext";
 import dynamicBorderRadius from "@/utils/borderRadius";
 import { router, useFocusEffect } from "expo-router";
@@ -97,18 +97,7 @@ export default function Historique() {
             <Text style={{ fontSize: 26, fontWeight: "bold", marginBottom: 20 }}>
                 Historique
             </Text>
-            <Pressable onPress={() => console.log(getAllSessions())}>
-                <Text>PRESS</Text>
-            </Pressable>
-            <Pressable
-                onPress={() => {
-                    console.log("Session 1 :", getValue("1"));
-                    console.log("Session 2 :", getValue("2"));
-                    console.log("Toutes les sessions :", getAllSessions());
-                }}
-            >
-                <Text>TEST</Text>
-            </Pressable>
+
             <Text style={{ marginBottom: 16 }}>
                 {sessions.length} sortie{sessions.length > 1 ? "s" : ""} enregistrée
                 {sessions.length > 1 ? "s" : ""}

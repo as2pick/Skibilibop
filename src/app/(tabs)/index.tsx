@@ -1,26 +1,20 @@
 import { Text } from "@/components";
 import SkiMap from "@/components/SkiMap";
+import { SLOPES_LEVELS } from "@/constants/slopes";
 import { useRecording } from "@/hooks/useRecording";
 import { useStats } from "@/hooks/useStats";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
 import { formatTime } from "@/utils/time";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
-import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 export default function Index() {
     const { colors } = useAppTheme();
     const { status } = useRecording();
     const stats = useStats();
-    const [totalTime, setTotalTime] = useState<number>(0);
-
-    useEffect(() => {
-        const total =
-            (stats?.skiTime ?? 0) + (stats?.liftTime ?? 0) + (stats?.stopTime ?? 0);
-
-        setTotalTime(total);
-    }, [stats?.skiTime, stats?.liftTime, stats?.stopTime]);
+    const totalTime =
+        (stats?.skiTime ?? 0) + (stats?.liftTime ?? 0) + (stats?.stopTime ?? 0);
 
     return (
         <View style={s.screen}>
@@ -73,11 +67,13 @@ export default function Index() {
                                             }}
                                         >
                                             <Text
-                                                size={74}
+                                                size={58}
                                                 weight="bold"
                                                 color={colors.text.onBrand}
                                             >
-                                                77
+                                                {stats?.maxSpeed
+                                                    .toFixed(1)
+                                                    .replace(".", ",") ?? "--"}
                                             </Text>
                                             <Text
                                                 preset="metric.xs"
@@ -101,14 +97,46 @@ export default function Index() {
                                         }}
                                     >
                                         <Text>Actuelle</Text>
-                                        <Text size={36}>42</Text>
+                                        <Text size={36}>
+                                            {stats?.currentSpeed
+                                                .toFixed(1)
+                                                .replace(".", ",") ?? "--"}
+                                        </Text>
                                         <Text>km/h</Text>
                                     </View>
                                 </View>
+                                <View>
+                                    <View
+                                        style={{
+                                            flexDirection: "row",
+                                            alignItems: "center",
+                                            gap: 4,
+                                        }}
+                                    >
+                                        <View
+                                            style={{
+                                                backgroundColor:
+                                                    SLOPES_LEVELS[
+                                                        stats.currentDifficulty
+                                                    ]?.color ??
+                                                    colors.text.secondary,
+                                                width: 14,
+                                                height: 34,
+                                                borderRadius: 7,
+                                            }}
+                                        />
+
+                                        <View>
+                                            <Text>Piste : {stats?.current}</Text>
+                                            <Text>Remontée : {stats?.current}</Text>
+                                        </View>
+                                    </View>
+                                </View>
+
                                 <View style={{ flexDirection: "row", gap: 8 }}>
                                     {[
                                         {
-                                            value: `${(stats.skiDistance / 1000).toFixed(2)} km`,
+                                            value: `${(stats.skiDistance / 1000).toFixed(2).replace(".", ",")} km`,
                                             label: "skiés",
                                         },
                                         {

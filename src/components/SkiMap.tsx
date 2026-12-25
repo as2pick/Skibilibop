@@ -1,4 +1,6 @@
 import { getPoints, lastSession } from "@/db";
+import { useAccuracy } from "@/hooks/useAccuracy";
+import { useAppTheme } from "@/themes/ThemeContext";
 import { useLiveRefresh } from "@/utils/useLiveRefresh";
 import {
     Camera,
@@ -13,8 +15,9 @@ import { useAssets } from "expo-asset";
 import * as Location from "expo-location";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Text from "./ui/Text";
 
 const BASE_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
@@ -25,7 +28,9 @@ const PENTES =
 
 export default function SkiMap() {
     const { top } = useSafeAreaInsets();
+    const accuracy = useAccuracy();
     const cameraRef = useRef<CameraRef>(null);
+    const { colors } = useAppTheme();
     const [active, setActive] = useState(false);
     const [trace, setTrace] = useState<[number, number][]>([]);
     const [assets] = useAssets([
@@ -49,14 +54,13 @@ export default function SkiMap() {
         }
     };
 
-    // La trace suit l'enregistrement en direct
     useLiveRefresh(() => {
         const session = lastSession();
         const points = session ? getPoints(session.id) : [];
         setTrace(
             points
                 .filter((p) => p.accuracy != null && p.accuracy <= 25)
-                .map((p) => [p.lon, p.lat]) // longitude en premier
+                .map((p) => [p.lon, p.lat])
         );
     });
 
@@ -168,7 +172,6 @@ export default function SkiMap() {
                     </>
                 )}
 
-                {/* Après les pistes, pour rester visible par-dessus */}
                 {trace.length > 1 && (
                     <GeoJSONSource
                         id="trace"
@@ -192,6 +195,23 @@ export default function SkiMap() {
             <Pressable style={[s.button, { top }]} onPress={recenter}>
                 <Text style={s.buttonText}>Me recentrer</Text>
             </Pressable>
+            <View
+                style={{
+                    position: "absolute",
+                    left: 16,
+                    top,
+                    paddingVertical: 7,
+                    paddingHorizontal: 10,
+                    borderRadius: 16,
+                    backgroundColor: colors.surface.default,
+                }}
+            >
+                <Text>
+                    {accuracy !== null
+                        ? `± ${accuracy.toFixed(1).replace(".", ",")} m`
+                        : "± ... m"}
+                </Text>
+            </View>
         </View>
     );
 }

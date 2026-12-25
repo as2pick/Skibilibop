@@ -3,7 +3,6 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef } from "react";
 import { AppState } from "react-native";
 
-// Rafraîchit un écran : nouveaux points, retour sur l'app ou l'onglet, et toutes les 5 s
 export function useLiveRefresh(refresh: () => void) {
     const latest = useRef(refresh);
     useEffect(() => {
