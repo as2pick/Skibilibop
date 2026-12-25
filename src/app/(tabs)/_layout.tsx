@@ -35,6 +35,16 @@ export default function Layout() {
             icon={{ ios: "map", android: "map", web: "map" }}
           />
         </TabTrigger>
+        <TabTrigger name="historique" href="/historique" asChild>
+          <TabButton
+            label="Historique"
+            icon={{
+              ios: "clock.arrow.circlepath",
+              android: "history",
+              web: "history",
+            }}
+          />
+        </TabTrigger>
         <TabTrigger name="reglages" href="/reglages" asChild>
           <TabButton
             label="Réglages"
