@@ -31,14 +31,7 @@ export async function loadResort(lat: number, lon: number) {
         const saved = getValue("resort:v3");
         if (saved) use(JSON.parse(saved));
     }
-    if (
-        resort &&
-        lat > resort.south &&
-        lat < resort.north &&
-        lon > resort.west &&
-        lon < resort.east
-    )
-        return index;
+    if (isCovered(lat, lon)) return index;
 
     if (Date.now() - lastTry < 60000)
         throw new Error("Nouvel essai dans une minute");
@@ -79,3 +72,10 @@ export async function loadResort(lat: number, lon: number) {
 }
 
 export const currentIndex = () => index;
+
+export const isCovered = (lat: number, lon: number) =>
+    !!resort &&
+    lat > resort.south &&
+    lat < resort.north &&
+    lon > resort.west &&
+    lon < resort.east;

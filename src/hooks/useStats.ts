@@ -1,56 +1,29 @@
-import { getPoints, getSession, setValue } from "@/db";
+import { getPoints, getSession } from "@/db";
 import { computeStats, Stats } from "@/stats/compute";
-import { currentIndex, loadResort } from "@/stats/resort";
+import { currentIndex, isCovered, loadResort } from "@/stats/resort";
 import { useLiveRefresh } from "@/utils/useLiveRefresh";
-import { useCallback, useRef, useState } from "react";
-async function computeLast(): Promise<Stats | undefined> {
-    const session = getSession();
-    if (!session) return;
+import { useState } from "react";
 
-    const points = getPoints(session.id);
-    if (!points.length) return;
+export type LiveStats = Stats & { hasMap: boolean };
 
-    const last = points[points.length - 1];
-
-    try {
-        await loadResort(last.lat, last.lon);
-    } catch (error) {
-        console.warn("Impossible de charger les pistes :", error);
-    }
-
-    const stats = computeStats(
-        points,
-        currentIndex(),
-        session.started_at,
-        session.ended_at ?? Date.now()
-    );
-
-    setValue(`stats:${session.id}`, JSON.stringify(stats));
-
-    return stats;
-}
 export function useStats() {
-    const [stats, setStats] = useState<Stats>();
-    const calculating = useRef(false);
+    const [stats, setStats] = useState<LiveStats>();
 
-    const refresh = useCallback(async () => {
-        if (calculating.current) return;
-
-        calculating.current = true;
-
+    useLiveRefresh(() => {
         try {
             const session = getSession();
-            if (!session) {
-                setStats(undefined);
+            const points = session ? getPoints(session.id) : [];
+            if (!session || !points.length) {
+                setStats(undefined); // pas d’anciennes valeurs à l’écran
                 return;
             }
 
-            const points = getPoints(session.id);
-            if (!points.length) return;
-
             const last = points[points.length - 1];
 
-            await loadResort(last.lat, last.lon);
+            // Sans await : le cache est lu immédiatement, le réseau attend en fond
+            loadResort(last.lat, last.lon).catch((error) =>
+                console.warn("Pistes indisponibles :", error)
+            );
 
             const result = computeStats(
                 points,
@@ -59,16 +32,11 @@ export function useStats() {
                 session.ended_at ?? Date.now()
             );
 
-            setValue(`stats:${session.id}`, JSON.stringify(result));
-            setStats(result);
+            setStats({ ...result, hasMap: isCovered(last.lat, last.lon) });
         } catch (error) {
             console.warn("Erreur de calcul des statistiques :", error);
-        } finally {
-            calculating.current = false;
         }
-    }, []);
-
-    useLiveRefresh(refresh);
+    });
 
     return stats;
 }

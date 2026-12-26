@@ -2,7 +2,7 @@ import { View } from "react-native";
 
 import Text from "@/components/ui/Text";
 import { SLOPES_LEVELS } from "@/constants/slopes";
-import type { Stats } from "@/stats/compute";
+import { LiveStats } from "@/hooks/useStats";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
 
@@ -24,7 +24,7 @@ const formatDistance = (m: number) =>
         ? `${(m / 1000).toFixed(1).replace(".", ",")} km`
         : `${Math.round(m / 10) * 10} m`;
 
-export default function CurrentWay({ stats }: { stats: Stats }) {
+export default function CurrentWay({ stats }: { stats: LiveStats }) {
     const { colors } = useAppTheme();
     const { currentKind, currentDifficulty, altitude } = stats;
 
@@ -62,7 +62,7 @@ export default function CurrentWay({ stats }: { stats: Stats }) {
             />
             <View style={{ flex: 1 }}>
                 <Text preset="cardTitle.md" oneLine>
-                    {stats.current}
+                    {stats.hasMap ? stats.current : "Pistes indisponibles"}{" "}
                 </Text>
                 <Text preset="meta.md" color={colors.text.secondary}>
                     {details.join(" · ")}
