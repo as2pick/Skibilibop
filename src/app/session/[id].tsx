@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components";
 import AreaChart from "@/components/charts/AreaChart";
 import RecentRuns from "@/components/stats/RecentRuns";
+import TraceMap from "@/components/TraceMap";
 import type { Point } from "@/db";
 import { getSessionStats } from "@/stats/sessionStats";
 import { useAppTheme } from "@/themes/ThemeContext";
@@ -78,6 +79,7 @@ export default function SessionDetails() {
 
     const [data, setData] = useState<Data | null>(null);
     const [error, setError] = useState("");
+    const [mapTouched, setMapTouched] = useState(false);
 
     useEffect(() => {
         getSessionStats(Number(id))
@@ -149,6 +151,7 @@ export default function SessionDetails() {
         >
             <ScrollView
                 contentContainerStyle={{ padding: 16, paddingBottom: 48, gap: 12 }}
+                scrollEnabled={!mapTouched}
             >
                 <View
                     style={{ flexDirection: "row", alignItems: "center", gap: 12 }}
@@ -175,11 +178,24 @@ export default function SessionDetails() {
                     }}
                 >
                     <Text color={colors.text.onBrand}>Vitesse maximale</Text>
-                    <Text size={56} weight="bold" color={colors.text.onBrand}>
-                        {formatSpeed(stats.maxSpeed)}
-                    </Text>
+                    <View
+                        style={{
+                            flexDirection: "row",
+                            alignItems: "baseline",
+                            gap: 14,
+                        }}
+                    >
+                        <Text size={56} weight="bold" color={colors.text.onBrand}>
+                            {formatSpeed(stats.maxSpeed)}
+                        </Text>
+                        <Text preset="metric.md" color={colors.text.onBrand}>
+                            km/h
+                        </Text>
+                    </View>
                     <Text color={colors.text.onBrand}>
-                        km/h{stats.maxSpeedSlope ? ` · ${stats.maxSpeedSlope}` : ""}
+                        {stats.maxSpeedSlope
+                            ? `Sur la piste : ${stats.maxSpeedSlope}`
+                            : ""}
                     </Text>
                 </View>
 
@@ -202,6 +218,8 @@ export default function SessionDetails() {
                         </View>
                     ))}
                 </View>
+
+                <TraceMap points={points} onTouch={setMapTouched} />
 
                 <Card title="Altitude">
                     <AreaChart
