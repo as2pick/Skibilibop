@@ -1,4 +1,4 @@
-import { getPoints, lastSession } from "@/db";
+import { getPoints, openSession } from "@/db";
 import { useAccuracy } from "@/hooks/useAccuracy";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { useLiveRefresh } from "@/utils/useLiveRefresh";
@@ -55,7 +55,7 @@ export default function SkiMap() {
     };
 
     useLiveRefresh(() => {
-        const session = lastSession();
+        const session = openSession();
         const points = session ? getPoints(session.id) : [];
         setTrace(
             points
@@ -236,3 +236,4 @@ const s = StyleSheet.create({
     },
     credit: { fontSize: 10, color: "#1F1F1F", textAlign: "center" },
 });
+

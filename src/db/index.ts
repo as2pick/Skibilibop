@@ -57,6 +57,7 @@ export function closeSession() {
         "UPDATE sessions SET ended_at = ? WHERE ended_at IS NULL",
         Date.now()
     );
+    notify();
 }
 
 export function savePoints(locations: LocationObject[]) {
@@ -158,3 +159,4 @@ export const getLastPoint = (sessionId: number) =>
          LIMIT 1`,
         sessionId
     );
+

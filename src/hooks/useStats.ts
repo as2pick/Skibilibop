@@ -1,4 +1,4 @@
-import { getPoints, getSession } from "@/db";
+import { getPoints, getSessionById, openSession } from "@/db";
 import { computeStats, Stats } from "@/stats/compute";
 import { currentIndex, isCovered, loadResort } from "@/stats/resort";
 import { useLiveRefresh } from "@/utils/useLiveRefresh";
@@ -11,7 +11,8 @@ export function useStats() {
 
     useLiveRefresh(() => {
         try {
-            const session = getSession();
+            const open = openSession();
+            const session = open ? getSessionById(open.id) : null;
             const points = session ? getPoints(session.id) : [];
             if (!session || !points.length) {
                 setStats(undefined); // pas d’anciennes valeurs à l’écran
@@ -40,3 +41,4 @@ export function useStats() {
 
     return stats;
 }
+
