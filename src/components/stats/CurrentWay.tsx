@@ -4,7 +4,6 @@ import Text from "@/components/ui/Text";
 import { SLOPES_LEVELS } from "@/constants/slopes";
 import { LiveStats } from "@/hooks/useStats";
 import { useAppTheme } from "@/themes/ThemeContext";
-import { withAlpha } from "@/utils/colors";
 
 const LIFT_LABELS: Record<string, string> = {
     chair_lift: "Télésiège",
@@ -51,9 +50,6 @@ export default function CurrentWay({ stats }: { stats: LiveStats }) {
                     width: 14,
                     height: 40,
                     borderRadius: 7,
-                    // contour : la barre noire reste visible en thème sombre
-                    borderWidth: 1,
-                    borderColor: withAlpha(colors.text.primary, 0.3),
                     backgroundColor:
                         currentKind === "piste"
                             ? SLOPES_LEVELS[currentDifficulty].color
@@ -71,3 +67,4 @@ export default function CurrentWay({ stats }: { stats: LiveStats }) {
         </View>
     );
 }
+

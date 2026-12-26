@@ -17,7 +17,7 @@ export default function Index() {
         <View style={s.screen}>
             <SkiMap />
             <BottomSheet
-                snapPoints={["33%", "60%"]}
+                snapPoints={["33%", "75%"]}
                 index={0}
                 enableDynamicSizing={false}
                 backgroundStyle={{
@@ -30,13 +30,12 @@ export default function Index() {
             >
                 <BottomSheetView style={s.content}>
                     {stats && (
-                        <>
-                            <View style={{ gap: 14 }}>
-                                <Speeds stats={stats} />
-                                <CurrentWay stats={stats} />
-                                <SkiStats stats={stats} />
-                            </View>
-                        </>
+                        <View style={{ gap: 14 }}>
+                            <Speeds stats={stats} />
+                            <CurrentWay stats={stats} />
+                            <SkiStats stats={stats} />
+                            {/* <RecentRuns runs={stats.runs} /> */}
+                        </View>
                     )}
                     <RecordingControls
                         status={status}
