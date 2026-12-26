@@ -1,5 +1,5 @@
 import { getValue, setValue } from "@/db";
-import { buildIndex, Way } from "./compute";
+import { buildIndex, SlopeDifficulty, Way } from "./compute";
 
 type Resort = {
     south: number;
@@ -7,6 +7,14 @@ type Resort = {
     north: number;
     east: number;
     ways: Way[];
+};
+
+const DIFFICULTY: Record<string, SlopeDifficulty> = {
+    novice: "verte",
+    easy: "bleue",
+    intermediate: "rouge",
+    advanced: "noire",
+    expert: "noire",
 };
 
 let resort: Resort | undefined;
@@ -20,7 +28,7 @@ function use(r: Resort) {
 
 export async function loadResort(lat: number, lon: number) {
     if (!resort) {
-        const saved = getValue("resort");
+        const saved = getValue("resort:v2");
         if (saved) use(JSON.parse(saved));
     }
     if (
@@ -61,10 +69,11 @@ export async function loadResort(lat: number, lon: number) {
         .map((e: any) => ({
             kind: e.tags.aerialway ? "lift" : "piste",
             name: e.tags.name ?? e.tags["piste:name"] ?? e.tags.ref ?? "Sans nom",
+            difficulty: DIFFICULTY[e.tags["piste:difficulty"]] ?? "inconnue",
             line: e.geometry.map((g: any) => [g.lat, g.lon]),
         }));
     use({ south, west, north, east, ways });
-    setValue("resort", JSON.stringify(resort));
+    setValue("resort:v2", JSON.stringify(resort));
     return index;
 }
 

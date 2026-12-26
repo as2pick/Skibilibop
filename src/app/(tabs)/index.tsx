@@ -5,10 +5,10 @@ import { useRecording } from "@/hooks/useRecording";
 import { useStats } from "@/hooks/useStats";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
+import { formatSpeed } from "@/utils/format";
 import { formatTime } from "@/utils/time";
 import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
 import { StyleSheet, View } from "react-native";
-
 export default function Index() {
     const { colors } = useAppTheme();
     const { status } = useRecording();
@@ -71,9 +71,7 @@ export default function Index() {
                                                 weight="bold"
                                                 color={colors.text.onBrand}
                                             >
-                                                {stats?.maxSpeed
-                                                    .toFixed(1)
-                                                    .replace(".", ",") ?? "--"}
+                                                {formatSpeed(stats.maxSpeed)}
                                             </Text>
                                             <Text
                                                 preset="metric.xs"
@@ -98,9 +96,7 @@ export default function Index() {
                                     >
                                         <Text>Actuelle</Text>
                                         <Text size={36}>
-                                            {stats?.currentSpeed
-                                                .toFixed(1)
-                                                .replace(".", ",") ?? "--"}
+                                            {formatSpeed(stats.currentSpeed)}
                                         </Text>
                                         <Text>km/h</Text>
                                     </View>
@@ -116,10 +112,11 @@ export default function Index() {
                                         <View
                                             style={{
                                                 backgroundColor:
-                                                    SLOPES_LEVELS[
-                                                        stats.currentDifficulty
-                                                    ]?.color ??
-                                                    colors.text.secondary,
+                                                    stats.currentKind === "piste"
+                                                        ? SLOPES_LEVELS[
+                                                              stats.currentDifficulty
+                                                          ].color
+                                                        : colors.text.secondary,
                                                 width: 14,
                                                 height: 34,
                                                 borderRadius: 7,
@@ -127,8 +124,15 @@ export default function Index() {
                                         />
 
                                         <View>
-                                            <Text>Piste : {stats?.current}</Text>
-                                            <Text>Remontée : {stats?.current}</Text>
+                                            <Text>
+                                                {stats.currentKind === "lift"
+                                                    ? "Remontée : "
+                                                    : ""}
+                                                {stats.currentKind === "piste"
+                                                    ? "Piste : "
+                                                    : ""}
+                                                {stats.current}
+                                            </Text>
                                         </View>
                                     </View>
                                 </View>
@@ -140,8 +144,8 @@ export default function Index() {
                                             label: "skiés",
                                         },
                                         {
-                                            value: stats.lifts.length,
-                                            label: `descente${stats.lifts.length > 1 ? "s" : ""}`,
+                                            value: stats.runs.length,
+                                            label: `descente${stats.runs.length > 1 ? "s" : ""}`,
                                         },
                                         {
                                             value: formatTime(totalTime),

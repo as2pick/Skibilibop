@@ -275,12 +275,20 @@ export function computeStats(
 
     // Wrap up: overall day stats.
     const last = steps[steps.length - 1];
+    const currentKind: "lift" | "piste" | "none" = last?.lift
+        ? "lift"
+        : last?.piste
+          ? "piste"
+          : "none";
     const duration = (endedAt - startedAt) / 1000;
     return {
         // Current speed: last point's speed if seen in the last 15 s, else 0.
         currentSpeed: last && endedAt - last.p.t < 15000 ? last.speed : 0,
         current: last?.lift?.name ?? last?.piste?.name ?? "Inconnue",
-        currentDifficulty: last?.piste?.difficulty ?? "inconnue",
+        currentKind,
+        currentDifficulty: last?.lift
+            ? "inconnue"
+            : (last?.piste?.difficulty ?? "inconnue"),
         maxSpeed,
         maxSpeedAt: maxSpeedAt?.t ?? null,
         maxSpeedLat: maxSpeedAt?.lat ?? null,

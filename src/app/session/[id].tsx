@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, View } from "react-native";
 
 import { Text } from "@/components";
 import { getSessionStats } from "@/stats/sessionStats";
+import { formatSpeed } from "@/utils/format";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SessionDetails() {
@@ -29,7 +30,6 @@ export default function SessionDetails() {
     const { stats, session } = data;
 
     const km = (m: number) => (m / 1000).toFixed(2);
-    const kmh = (v: number) => (v * 3.6).toFixed(1);
 
     const minutes = (s: number) => `${Math.floor(s / 60)} min`;
 
@@ -49,9 +49,11 @@ export default function SessionDetails() {
                 <Text>Temps remontées : {minutes(stats.liftTime)}</Text>
                 <Text>Temps d'arrêt : {minutes(stats.stopTime)}</Text>
 
-                <Text>Vitesse moyenne : {kmh(stats.averageSkiSpeed)} km/h</Text>
+                <Text>
+                    Vitesse moyenne : {formatSpeed(stats.averageSkiSpeed)} km/h
+                </Text>
 
-                <Text>Vitesse maximale : {kmh(stats.maxSpeed)} km/h</Text>
+                <Text>Vitesse maximale : {formatSpeed(stats.maxSpeed)} km/h</Text>
 
                 <Text>Piste du record : {stats.maxSpeedSlope}</Text>
 
@@ -68,7 +70,7 @@ export default function SessionDetails() {
                         <Text>Descente {i + 1}</Text>
                         <Text>Distance : {km(run.distance)} km</Text>
                         <Text>Durée : {minutes(run.duration)}</Text>
-                        <Text>Vitesse max : {kmh(run.maxSpeed)} km/h</Text>
+                        <Text>Vitesse max : {formatSpeed(run.maxSpeed)} km/h</Text>
                         <Text>Pistes : {run.pistes.join(", ")}</Text>
                     </View>
                 ))}
