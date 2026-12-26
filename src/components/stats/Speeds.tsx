@@ -1,6 +1,7 @@
 import { Stats } from "@/stats/compute";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { formatSpeed } from "@/utils/format";
+import { Star } from "lucide-react-native";
 import { View } from "react-native";
 import Text from "../ui/Text";
 
@@ -29,7 +30,14 @@ export default function Speeds({ stats }: { stats: Stats }) {
                     // padding: 26,
                 }}
             >
-                <Text color={colors.text.onBrand}>Vitesse max</Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <Star
+                        stroke={"transparent"}
+                        fill={colors.text.onBrand}
+                        size={14}
+                    />
+                    <Text color={colors.text.onBrand}>Vitesse max</Text>
+                </View>
                 <View
                     style={{
                         flexDirection: "row",

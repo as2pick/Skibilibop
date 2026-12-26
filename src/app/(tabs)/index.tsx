@@ -1,8 +1,9 @@
-import { Text } from "@/components";
+import RecordingControls from "@/components/recording/RecordingControls";
 import SkiMap from "@/components/SkiMap";
 import CurrentWay from "@/components/stats/CurrentWay";
 import SkiStats from "@/components/stats/SkiStats";
 import Speeds from "@/components/stats/Speeds";
+import { useRecording } from "@/hooks/useRecording";
 import { useStats } from "@/hooks/useStats";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
@@ -11,7 +12,7 @@ import { StyleSheet, View } from "react-native";
 export default function Index() {
     const { colors } = useAppTheme();
     const stats = useStats();
-
+    const { status, start, pause, stop } = useRecording();
     return (
         <View style={s.screen}>
             <SkiMap />
@@ -28,7 +29,7 @@ export default function Index() {
                 }}
             >
                 <BottomSheetView style={s.content}>
-                    {stats ? (
+                    {stats && (
                         <>
                             <View style={{ gap: 14 }}>
                                 <Speeds stats={stats} />
@@ -36,9 +37,13 @@ export default function Index() {
                                 <SkiStats stats={stats} />
                             </View>
                         </>
-                    ) : (
-                        <Text>En attente de données…</Text>
                     )}
+                    <RecordingControls
+                        status={status}
+                        start={start}
+                        pause={pause}
+                        stop={stop}
+                    />
                 </BottomSheetView>
             </BottomSheet>
         </View>
@@ -47,6 +52,9 @@ export default function Index() {
 
 const s = StyleSheet.create({
     screen: { flex: 1 },
-    content: { paddingHorizontal: 24, gap: 8 },
+    content: {
+        paddingHorizontal: 24,
+        gap: 8,
+    },
 });
 

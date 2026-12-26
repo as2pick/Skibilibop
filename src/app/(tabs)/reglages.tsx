@@ -1,10 +1,9 @@
 import { Section, Text } from "@/components";
 import ThemeSelector from "@/components/settings/ThemeSelector";
-import { useRecording } from "@/hooks/useRecording";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
 import { exportCsv, pickCsv } from "@/utils/file";
-import { File, Pause, Play, Square, Sun, Target } from "lucide-react-native";
+import { File, Sun } from "lucide-react-native";
 import { ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,37 +41,7 @@ function IconBadge({ children }: { children: ReactNode }) {
 
 export default function Profil() {
     const { colors } = useAppTheme();
-    const { status, start, pause, stop } = useRecording();
-    const iconProps = { color: colors.text.primary, size: ICON_SIZE };
 
-    const recordingItems: Item[] = [
-        status === "recording"
-            ? {
-                  label: "Mettre en pause",
-                  icon: <Pause {...iconProps} />,
-                  onPress: pause,
-              }
-            : {
-                  label:
-                      status === "paused"
-                          ? "Reprendre"
-                          : "Démarrer l'enregistrement",
-                  icon:
-                      status === "paused" ? (
-                          <Play {...iconProps} />
-                      ) : (
-                          <Target {...iconProps} />
-                      ),
-                  onPress: start,
-              },
-    ];
-    if (status !== "idle") {
-        recordingItems.push({
-            label: "Terminer la session",
-            icon: <Square {...iconProps} />,
-            onPress: stop,
-        });
-    }
     const groups: Group[] = [
         {
             title: "Apparence",
@@ -84,7 +53,6 @@ export default function Profil() {
                 },
             ],
         },
-        { title: "Enregistrement", items: recordingItems },
         {
             title: "Données",
             items: [
