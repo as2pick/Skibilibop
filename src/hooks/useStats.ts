@@ -1,6 +1,6 @@
 import { getPoints, getSession, setValue } from "@/db";
 import { computeStats, Stats } from "@/stats/compute";
-import { currentIndex, loadResort } from "@/stats/ressort";
+import { currentIndex, loadResort } from "@/stats/resort";
 import { useLiveRefresh } from "@/utils/useLiveRefresh";
 import { useCallback, useRef, useState } from "react";
 async function computeLast(): Promise<Stats | undefined> {

@@ -1,6 +1,6 @@
 import { getPoints, getSessionById } from "@/db";
 import { computeStats } from "./compute";
-import { loadResort } from "./ressort";
+import { loadResort } from "./resort";
 
 export async function getSessionStats(id: number) {
     const session = getSessionById(id);
