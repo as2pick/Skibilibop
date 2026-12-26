@@ -28,7 +28,7 @@ function use(r: Resort) {
 
 export async function loadResort(lat: number, lon: number) {
     if (!resort) {
-        const saved = getValue("resort:v2");
+        const saved = getValue("resort:v3");
         if (saved) use(JSON.parse(saved));
     }
     if (
@@ -71,9 +71,10 @@ export async function loadResort(lat: number, lon: number) {
             name: e.tags.name ?? e.tags["piste:name"] ?? e.tags.ref ?? "Sans nom",
             difficulty: DIFFICULTY[e.tags["piste:difficulty"]] ?? "inconnue",
             line: e.geometry.map((g: any) => [g.lat, g.lon]),
+            liftType: e.tags.aerialway,
         }));
     use({ south, west, north, east, ways });
-    setValue("resort:v2", JSON.stringify(resort));
+    setValue("resort:v3", JSON.stringify(resort));
     return index;
 }
 

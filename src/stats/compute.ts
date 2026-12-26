@@ -7,6 +7,7 @@ export type Way = {
     name: string;
     line: [number, number][]; // lat lon
     difficulty?: SlopeDifficulty;
+    liftType?: string;
 };
 
 // A single segment (a-b) of a way, used for point-to-segment matching.
@@ -72,6 +73,31 @@ function distanceTo(p: [number, number], s: Seg) {
     // Projection factor t in [0, 1]: 0 = at a, 1 = at b, clamped outside.
     const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
     return Math.hypot(ax + t * dx, ay + t * dy);
+}
+
+// Distance between the point projected onto the route and its endpoint
+function remainingDistance(p: [number, number], line: [number, number][]) {
+    let closest = Infinity;
+    let remaining = 0;
+    let after = 0; // the length following the segment under consideration
+
+    for (let n = line.length - 1; n > 0; n--) {
+        const [ax, ay] = vector(p, line[n - 1]),
+            [bx, by] = vector(p, line[n]);
+        const dx = bx - ax,
+            dy = by - ay,
+            length = Math.hypot(dx, dy);
+        const t = length
+            ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (length * length)))
+            : 0;
+        const d = Math.hypot(ax + t * dx, ay + t * dy);
+        if (d < closest) {
+            closest = d;
+            remaining = after + (1 - t) * length;
+        }
+        after += length;
+    }
+    return remaining;
 }
 
 // Find the closest way of the given kind within 30 m of point p.
@@ -304,6 +330,11 @@ export function computeStats(
         averageSkiSpeed: skiTime ? skiDistance / skiTime : 0,
         runs,
         lifts,
+        altitude: last?.p.alt ?? null,
+        liftType: last?.lift?.liftType,
+        liftRemaining: last?.lift
+            ? remainingDistance([last.p.lat, last.p.lon], last.lift.line)
+            : null,
     };
 }
 
