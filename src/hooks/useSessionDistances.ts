@@ -1,5 +1,4 @@
 import { getValue, setValue } from "@/db";
-import { isCovered } from "@/stats/resort";
 import { getSessionStats } from "@/stats/sessionStats";
 import { useEffect, useState } from "react";
 
@@ -16,15 +15,15 @@ export function useSessionDistances(sessions: Session[]) {
                 if (cancelled) return;
                 if (session.ended_at === null) continue;
 
-                const key = `km:${session.id}`;
+                const key = `km:v2:${session.id}`;
                 const saved = getValue(key);
                 let meters = saved ? Number(saved) : undefined;
 
                 if (meters === undefined) {
                     await new Promise((resolve) => setTimeout(resolve, 0));
                     try {
-                        const { stats, points } = await getSessionStats(session.id);
-                        if (!isCovered(points[0].lat, points[0].lon)) continue;
+                        const { stats, hasMap } = await getSessionStats(session.id);
+                        if (!hasMap) continue;
                         meters = stats.skiDistance;
                         setValue(key, String(meters));
                     } catch {
@@ -44,3 +43,4 @@ export function useSessionDistances(sessions: Session[]) {
 
     return distances;
 }
+

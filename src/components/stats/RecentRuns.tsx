@@ -6,6 +6,7 @@ import Text from "@/components/ui/Text";
 import type { Run } from "@/stats/compute";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
+import { formatKm } from "@/utils/format";
 import Section from "../common/Section";
 
 const RADIUS_EXT = 24;
@@ -43,8 +44,6 @@ export default function RecentRuns({
                 const top = i === 0 ? RADIUS_EXT : RADIUS_INT;
                 const bottom = i === recent.length - 1 ? RADIUS_EXT : RADIUS_INT;
                 const Chevron = open ? ChevronUp : ChevronDown;
-                const km = (run.distance / 1000).toFixed(1).replace(".", ",");
-                const minutes = Math.max(1, Math.round(run.duration / 60));
 
                 return (
                     <View
@@ -65,7 +64,7 @@ export default function RecentRuns({
                             radiusInt={0}
                             height={64}
                             label={run.pistes.join(" → ") || "Hors piste"}
-                            subtitle={`${km} km · ${minutes} min`}
+                            subtitle={formatKm(run.distance)}
                             onPress={() => setOpenRun(open ? null : run.number)}
                             icon={
                                 <View

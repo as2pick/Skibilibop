@@ -1,6 +1,6 @@
 import { getPoints, getSessionById, openSession } from "@/db";
-import { computeStats, Stats } from "@/stats/compute";
-import { currentIndex, isCovered, loadResort } from "@/stats/resort";
+import { buildIndex, computeStats, Stats } from "@/stats/compute";
+import { indexFor, loadWays } from "@/stats/resort";
 import { useLiveRefresh } from "@/utils/useLiveRefresh";
 import { useState } from "react";
 
@@ -15,25 +15,20 @@ export function useStats() {
             const session = open ? getSessionById(open.id) : null;
             const points = session ? getPoints(session.id) : [];
             if (!session || !points.length) {
-                setStats(undefined); // pas d’anciennes valeurs à l’écran
+                setStats(undefined);
                 return;
             }
+            loadWays().catch((error) => console.warn("Pistes illisibles :", error));
 
-            const last = points[points.length - 1];
-
-            // Sans await : le cache est lu immédiatement, le réseau attend en fond
-            loadResort(last.lat, last.lon).catch((error) =>
-                console.warn("Pistes indisponibles :", error)
-            );
-
+            const area = indexFor(points);
             const result = computeStats(
                 points,
-                currentIndex(),
+                area?.index ?? buildIndex([]),
                 session.started_at,
                 session.ended_at ?? Date.now()
             );
 
-            setStats({ ...result, hasMap: isCovered(last.lat, last.lon) });
+            setStats({ ...result, hasMap: !!area?.count });
         } catch (error) {
             console.warn("Erreur de calcul des statistiques :", error);
         }

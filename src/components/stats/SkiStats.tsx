@@ -1,6 +1,7 @@
 import { Stats } from "@/stats/compute";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { withAlpha } from "@/utils/colors";
+import { formatKm } from "@/utils/format";
 import { formatTime } from "@/utils/time";
 import { View } from "react-native";
 import Text from "../ui/Text";
@@ -12,7 +13,7 @@ export default function SkiStats({ stats }: { stats: Stats }) {
     const items = [
         {
             key: "distance",
-            value: `${(skiDistance / 1000).toFixed(2).replace(".", ",")} km`,
+            value: formatKm(skiDistance),
             label: "skiés",
         },
         {
@@ -60,3 +61,4 @@ export default function SkiStats({ stats }: { stats: Stats }) {
         </View>
     );
 }
+

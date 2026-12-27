@@ -64,7 +64,7 @@ export function deleteSession(id: number) {
     db.withTransactionSync(() => {
         db.runSync("DELETE FROM points WHERE session_id = ?", id);
         db.runSync("DELETE FROM sessions WHERE id = ?", id);
-        db.runSync("DELETE FROM kv WHERE key = ?", `km:${id}`);
+        db.runSync("DELETE FROM kv WHERE key = ?", `km:v2:${id}`);
     });
     notify();
 }

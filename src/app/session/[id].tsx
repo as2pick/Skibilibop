@@ -132,11 +132,11 @@ export default function SessionDetails() {
     ];
 
     const times = [
-        { label: "Ski", value: stats.skiTime, color: colors.brand.primary },
-        { label: "Remontées", value: stats.liftTime, color: colors.brand.vivid },
+        { label: "Ski", seconds: stats.skiTime, color: colors.brand.primary },
+        { label: "Remontées", seconds: stats.liftTime, color: colors.brand.vivid },
         {
             label: "Arrêts",
-            value: stats.stopTime,
+            seconds: stats.stopTime,
             color: withAlpha(colors.text.primary, 0.25),
         },
     ];
@@ -255,7 +255,7 @@ export default function SessionDetails() {
                         {times.map((t) => (
                             <View
                                 key={t.label}
-                                style={{ flex: t.value, backgroundColor: t.color }}
+                                style={{ flex: t.seconds, backgroundColor: t.color }}
                             />
                         ))}
                     </View>
@@ -277,7 +277,7 @@ export default function SessionDetails() {
                                 }}
                             />
                             <Text style={{ flex: 1 }}>{t.label}</Text>
-                            <Text weight="bold">{duration(t.value)}</Text>
+                            <Text weight="bold">{duration(t.seconds)}</Text>
                         </View>
                     ))}
                 </Card>

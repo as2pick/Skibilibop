@@ -4,6 +4,7 @@ import Text from "@/components/ui/Text";
 import { SLOPES_LEVELS } from "@/constants/slopes";
 import { LiveStats } from "@/hooks/useStats";
 import { useAppTheme } from "@/themes/ThemeContext";
+import { formatKm } from "@/utils/format";
 
 const LIFT_LABELS: Record<string, string> = {
     chair_lift: "Télésiège",
@@ -19,9 +20,7 @@ const LIFT_LABELS: Record<string, string> = {
 };
 
 const formatDistance = (m: number) =>
-    m >= 1000
-        ? `${(m / 1000).toFixed(1).replace(".", ",")} km`
-        : `${Math.round(m / 10) * 10} m`;
+    m >= 1000 ? formatKm(m) : `${Math.round(m / 10) * 10} m`;
 
 export default function CurrentWay({ stats }: { stats: LiveStats }) {
     const { colors } = useAppTheme();

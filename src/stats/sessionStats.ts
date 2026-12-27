@@ -1,6 +1,6 @@
 import { getPoints, getSessionById } from "@/db";
-import { computeStats } from "./compute";
-import { currentIndex, loadResort } from "./resort";
+import { buildIndex, computeStats } from "./compute";
+import { indexFor, loadWays } from "./resort";
 
 export async function getSessionStats(id: number) {
     const session = getSessionById(id);
@@ -18,18 +18,21 @@ export async function getSessionStats(id: number) {
     const startedAt = session.started_at;
     const endedAt = session.ended_at ?? Date.now();
 
-    let index = currentIndex();
-    try {
-        index = await loadResort(points[0].lat, points[0].lon);
-    } catch (error) {
-        console.warn("Pistes indisponibles :", error);
-        index = currentIndex();
-    }
-    const stats = computeStats(points, index, startedAt, endedAt);
+    await loadWays();
+    const area = indexFor(points);
+
+    const stats = computeStats(
+        points,
+        area?.index ?? buildIndex([]),
+        startedAt,
+        endedAt
+    );
 
     return {
         session,
         stats,
         points,
+        hasMap: !!area?.count,
     };
 }
+
