@@ -60,6 +60,15 @@ export function closeSession() {
     notify();
 }
 
+export function deleteSession(id: number) {
+    db.withTransactionSync(() => {
+        db.runSync("DELETE FROM points WHERE session_id = ?", id);
+        db.runSync("DELETE FROM sessions WHERE id = ?", id);
+        db.runSync("DELETE FROM kv WHERE key = ?", `km:${id}`);
+    });
+    notify();
+}
+
 export function savePoints(locations: LocationObject[]) {
     const session = openSession();
     if (!session) return;

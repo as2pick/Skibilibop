@@ -1,13 +1,15 @@
 import { Text } from "@/components";
 import Section from "@/components/common/Section";
-import { getAllSessions } from "@/db";
+import SwipeToDelete from "@/components/history/SwipeToDelete";
+import { deleteSession, getAllSessions } from "@/db";
 import { useSessionDistances } from "@/hooks/useSessionDistances";
 import { useAppTheme } from "@/themes/ThemeContext";
 import { formatKm } from "@/utils/format";
 import { router, useFocusEffect } from "expo-router";
 import { ChevronRight, Mountain } from "lucide-react-native";
-import { useCallback, useState } from "react";
-import { SectionList, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { Alert, SectionList, View } from "react-native";
+import { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 type Session = {
@@ -54,6 +56,7 @@ export default function Historique() {
     const [sessions, setSessions] = useState<Session[]>([]);
     const { colors } = useAppTheme();
     const distances = useSessionDistances(sessions);
+    const openRow = useRef<SwipeableMethods>(null);
 
     const sumKm = (list: Session[]) =>
         list.reduce((sum, s) => sum + (distances[s.id] ?? 0), 0);
@@ -63,6 +66,24 @@ export default function Historique() {
             setSessions(getAllSessions());
         }, [])
     );
+
+    const confirmDelete = (id: number, close: () => void) =>
+        Alert.alert(
+            "Supprimer cette sortie ?",
+            "Elle sera définitivement effacée.",
+            [
+                { text: "Annuler", style: "cancel", onPress: close },
+                {
+                    text: "Supprimer",
+                    style: "destructive",
+                    onPress: () => {
+                        deleteSession(id);
+                        setSessions(getAllSessions());
+                    },
+                },
+            ],
+            { onDismiss: close }
+        );
 
     const totalTime = sessions.reduce(
         (sum, s) => sum + (s.ended_at ? s.ended_at - s.started_at : 0),
@@ -155,46 +176,59 @@ export default function Historique() {
                         : `${formatHour(item.started_at)} → ${formatHour(item.ended_at!)}`;
 
                     return (
-                        <Section
-                            index={index}
-                            totalLength={section.data.length}
-                            radiusExt={24}
-                            radiusInt={6}
-                            height={76}
-                            backgroundColor={colors.surface.default}
-                            textColor={colors.text.primary}
-                            label={day}
-                            subtitle={ongoing ? hours : `${hours} · ${duration}`}
-                            onPress={() => router.push(`/session/${item.id}`)}
-                            icon={
-                                <View
-                                    style={{
-                                        width: 52,
-                                        height: 52,
-                                        borderRadius: 16,
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        backgroundColor: colors.surface.default,
-                                    }}
-                                >
-                                    <Text size={20} weight="bold">
-                                        {new Date(item.started_at).getDate()}
-                                    </Text>
-                                    <Text size={11} color={colors.text.secondary}>
-                                        {fr(item.started_at, { month: "short" })}
-                                    </Text>
-                                </View>
-                            }
+                        <SwipeToDelete
+                            key={item.id}
+                            enabled={!ongoing}
+                            openRow={openRow}
+                            onDelete={(close) => confirmDelete(item.id, close)}
                         >
-                            <Text weight="bold">
-                                {ongoing
-                                    ? "En cours"
-                                    : distances[item.id] !== undefined
-                                      ? formatKm(distances[item.id])
-                                      : "— km"}
-                            </Text>
-                            <ChevronRight size={22} color={colors.text.primary} />
-                        </Section>
+                            <Section
+                                index={index}
+                                totalLength={section.data.length}
+                                radiusExt={24}
+                                radiusInt={6}
+                                height={76}
+                                backgroundColor={colors.surface.default}
+                                textColor={colors.text.primary}
+                                label={day}
+                                subtitle={ongoing ? hours : `${hours} · ${duration}`}
+                                onPress={() => router.push(`/session/${item.id}`)}
+                                icon={
+                                    <View
+                                        style={{
+                                            width: 52,
+                                            height: 52,
+                                            borderRadius: 16,
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            backgroundColor: colors.brand.soft,
+                                        }}
+                                    >
+                                        <Text size={20} weight="bold">
+                                            {new Date(item.started_at).getDate()}
+                                        </Text>
+                                        <Text
+                                            size={11}
+                                            color={colors.text.secondary}
+                                        >
+                                            {fr(item.started_at, { month: "short" })}
+                                        </Text>
+                                    </View>
+                                }
+                            >
+                                <Text weight="bold">
+                                    {ongoing
+                                        ? "En cours"
+                                        : distances[item.id] !== undefined
+                                          ? formatKm(distances[item.id])
+                                          : "— km"}
+                                </Text>
+                                <ChevronRight
+                                    size={22}
+                                    color={colors.text.primary}
+                                />
+                            </Section>
+                        </SwipeToDelete>
                     );
                 }}
                 ListEmptyComponent={
