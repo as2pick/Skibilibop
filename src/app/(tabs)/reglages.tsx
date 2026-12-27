@@ -39,7 +39,7 @@ function IconBadge({ children }: { children: ReactNode }) {
     );
 }
 
-export default function Profil() {
+export default function Reglages() {
     const { colors } = useAppTheme();
 
     const groups: Group[] = [
@@ -77,7 +77,7 @@ export default function Profil() {
                 showsVerticalScrollIndicator={false}
             >
                 <View style={styles.header}>
-                    <Text preset="heading.page">Paramètres</Text>
+                    <Text preset="heading.page">Réglages</Text>
                 </View>
 
                 <View style={styles.groups}>
@@ -151,3 +151,4 @@ const styles = StyleSheet.create({
         justifyContent: "center",
     },
 });
+
